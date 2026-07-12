@@ -1,10 +1,10 @@
 const Application = require("../models/Application.model");
-
+const wrapAsync=require("../utils/wrapAsync")
 // @desc    Get all applications (with search, filter, sort, pagination)
 // @route   GET /api/applications
 // @access  Private
-const getApplications = async (req, res, next) => {
-  try {
+const getApplications = wrapAsync(async (req, res, next) => {
+  
     const {
       search,
       status,
@@ -17,17 +17,17 @@ const getApplications = async (req, res, next) => {
     // Base filter: only the logged-in user's applications
     const filter = { userId: req.user._id };
 
-    // Status filter
+    
     if (status && status !== "All") {
       filter.status = status;
     }
 
-    // Job type filter
+    
     if (jobType && jobType !== "All") {
       filter.jobType = jobType;
     }
 
-    // Search by company name or position (case-insensitive)
+    
     if (search) {
       filter.$or = [
         { companyName: { $regex: search, $options: "i" } },
@@ -35,7 +35,7 @@ const getApplications = async (req, res, next) => {
       ];
     }
 
-    // Sort
+   
     const sortOption = sort === "oldest" ? { createdAt: 1 } : { createdAt: -1 };
 
     // Pagination
@@ -58,16 +58,14 @@ const getApplications = async (req, res, next) => {
         totalPages: Math.ceil(total / limitNum),
       },
     });
-  } catch (error) {
-    next(error);
-  }
-};
+  
+});
 
 // @desc    Get single application
 // @route   GET /api/applications/:id
 // @access  Private
-const getApplication = async (req, res, next) => {
-  try {
+const getApplication = wrapAsync(async (req, res, next) => {
+  
     const application = await Application.findOne({
       _id: req.params.id,
       userId: req.user._id, // Ensure user owns this application
@@ -84,16 +82,14 @@ const getApplication = async (req, res, next) => {
       success: true,
       data: application,
     });
-  } catch (error) {
-    next(error);
-  }
-};
+  
+});
 
 // @desc    Create new application
 // @route   POST /api/applications
 // @access  Private
-const createApplication = async (req, res, next) => {
-  try {
+const createApplication = wrapAsync(async (req, res, next) => {
+  
     const {
       companyName,
       jobPosition,
@@ -122,16 +118,14 @@ const createApplication = async (req, res, next) => {
       message: "Application added successfully",
       data: application,
     });
-  } catch (error) {
-    next(error);
-  }
-};
+  
+});
 
 // @desc    Update an application
 // @route   PUT /api/applications/:id
 // @access  Private
-const updateApplication = async (req, res, next) => {
-  try {
+const updateApplication = wrapAsync(async (req, res, next) => {
+  
     const application = await Application.findOneAndUpdate(
       { _id: req.params.id, userId: req.user._id }, // Ownership check
       req.body,
@@ -150,19 +144,17 @@ const updateApplication = async (req, res, next) => {
       message: "Application updated successfully",
       data: application,
     });
-  } catch (error) {
-    next(error);
-  }
-};
+  
+});
 
 // @desc    Delete an application
 // @route   DELETE /api/applications/:id
 // @access  Private
-const deleteApplication = async (req, res, next) => {
-  try {
+const deleteApplication = wrapAsync(async (req, res, next) => {
+  
     const application = await Application.findOneAndDelete({
       _id: req.params.id,
-      userId: req.user._id, // Ownership check
+      userId: req.user._id, 
     });
 
     if (!application) {
@@ -176,16 +168,14 @@ const deleteApplication = async (req, res, next) => {
       success: true,
       message: "Application deleted successfully",
     });
-  } catch (error) {
-    next(error);
-  }
-};
+ 
+});
 
 // @desc    Get dashboard stats
 // @route   GET /api/applications/stats
 // @access  Private
-const getStats = async (req, res, next) => {
-  try {
+const getStats = wrapAsync(async (req, res, next) => {
+  
     const userId = req.user._id;
     const now = new Date();
 
@@ -197,7 +187,7 @@ const getStats = async (req, res, next) => {
         { $group: { _id: "$status", count: { $sum: 1 } } },
       ]),
 
-      // Upcoming interviews (interview date in the future)
+      // Upcoming interviews 
       Application.find({
         userId,
         status: "Interview",
@@ -261,10 +251,8 @@ const getStats = async (req, res, next) => {
         monthly,
       },
     });
-  } catch (error) {
-    next(error);
-  }
-};
+  
+});
 
 module.exports = {
   getApplications,

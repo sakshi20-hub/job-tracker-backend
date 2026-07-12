@@ -1,11 +1,11 @@
 const User = require("../models/User.model");
 const generateToken = require("../utils/generateToken");
-
+const wrapAsync=require("../utils/wrapAsync")
 // @desc    Register a new user
 // @route   POST /api/auth/register
 // @access  Public
-const register = async (req, res, next) => {
-  try {
+const register = wrapAsync(async (req, res, next) => {
+  
     const { name, email, password } = req.body;
 
     // Check if user already exists
@@ -30,16 +30,14 @@ const register = async (req, res, next) => {
         token,
       },
     });
-  } catch (error) {
-    next(error);
-  }
-};
+
+});
 
 // @desc    Login user
 // @route   POST /api/auth/login
 // @access  Public
-const login = async (req, res, next) => {
-  try {
+const login = wrapAsync(async (req, res, next) => {
+  
     const { email, password } = req.body;
 
     // Find user and explicitly select password (select: false by default)
@@ -63,9 +61,7 @@ const login = async (req, res, next) => {
         token,
       },
     });
-  } catch (error) {
-    next(error);
-  }
-};
+ 
+});
 
 module.exports = { register, login };

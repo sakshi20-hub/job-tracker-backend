@@ -1,10 +1,10 @@
 const User = require("../models/User.model");
-
+const wrapAsync=require("../utils/wrapAsync")
 // @desc    Get current user profile
 // @route   GET /api/users/profile
 // @access  Private
-const getProfile = async (req, res, next) => {
-  try {
+const getProfile = wrapAsync(async (req, res, next) => {
+  
     // req.user is set by auth middleware
     const user = await User.findById(req.user._id);
 
@@ -12,16 +12,14 @@ const getProfile = async (req, res, next) => {
       success: true,
       data: user,
     });
-  } catch (error) {
-    next(error);
-  }
-};
+  
+});
 
 // @desc    Update current user profile
 // @route   PUT /api/users/profile
 // @access  Private
-const updateProfile = async (req, res, next) => {
-  try {
+const updateProfile = wrapAsync(async (req, res, next) => {
+  
     // Only allow these fields to be updated
     const { name, phone, college, bio } = req.body;
 
@@ -36,9 +34,7 @@ const updateProfile = async (req, res, next) => {
       message: "Profile updated successfully",
       data: updatedUser,
     });
-  } catch (error) {
-    next(error);
-  }
-};
+  
+});
 
 module.exports = { getProfile, updateProfile };
